@@ -52,7 +52,6 @@ class NumberDescriptor(PlatformDescriptor, NumberTraits):
     set: int | str
     unit_of_measurement: str = cv.UNDEFINED
     device_class: str = cv.UNDEFINED
-    entity_category: str = cv.UNDEFINED
     variants: tuple[NumberVariant, ...] = ()
 
     ALLOWED_EXTRACTORS: ClassVar = (FloatExtractorConfig,)
@@ -110,12 +109,13 @@ class NumberDescriptor(PlatformDescriptor, NumberTraits):
             num = cg.MockObj("num", "->")
             variant_inits = []
             for v in self.variants:
+                range_table = cg.shared_progmem_array(
+                    "number_range",
+                    number.NumberRange,
+                    [(float(v.min), float(v.max), float(v.step))],
+                )
                 apply_fn = LambdaExpression(
-                    [
-                        statement(num.traits.set_min_value(v.min)),
-                        statement(num.traits.set_max_value(v.max)),
-                        statement(num.traits.set_step(v.step)),
-                    ],
+                    [statement(num.set_range(range_table))],
                     parameters=[(VariantNumberClass.operator("ptr"), cg.MockObj("num"))],
                     capture="",
                     return_type=cg.void,

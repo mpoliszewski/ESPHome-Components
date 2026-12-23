@@ -15,7 +15,7 @@ ArrayIndexExtractor = panasonic_aquarea_ns.class_("ArrayIndexExtractor")
 MapIndexExtractor = panasonic_aquarea_ns.class_("MapIndexExtractor")
 LambdaExtractor = panasonic_aquarea_ns.class_("LambdaExtractor")
 
-FRAME_PARAMETER = (cg.std_span.template(cg.uint8.operator("const")), cg.MockObj("data"))
+FRAME_PARAMETER = (cg.byte_span, cg.MockObj("data"))
 
 
 class ExtractorConfig(ABC):
@@ -46,6 +46,7 @@ class BinaryExtractorConfig(ExtractorConfig):
 @dataclass(frozen=True)
 class FloatExtractorConfig(ExtractorConfig):
     byte: int
+    bit: int = 1
     bit_width: int = 8
     offset: float = 0.0
     multiplier: float = 1.0
@@ -53,6 +54,7 @@ class FloatExtractorConfig(ExtractorConfig):
     def build(self) -> cg.MockObj:
         return FloatExtractor.new(
             self.byte,
+            self.bit,
             self.bit_width,
             self.offset,
             self.multiplier,
